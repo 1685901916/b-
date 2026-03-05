@@ -1,0 +1,351 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VideoSeek</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <div class="brand">VideoSeek</div>
+        <button class="ghost-icon" id="toggleSidebar" title="折叠侧栏">☰</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item nav-item-create" id="openCreateModal">
+          <span class="nav-icon">⊕</span>
+          <span class="nav-label">创建</span>
+          <span class="nav-tail">⌄</span>
+        </button>
+
+        <div class="nav-group">
+          <button class="nav-item nav-item-active" id="goHistoryFromSidebar">
+            <span class="nav-icon">▦</span>
+            <span class="nav-label">我的总结</span>
+            <span class="nav-tail">⌃</span>
+          </button>
+          <div class="folder-wrap">
+            <button class="folder-item folder-item-active" id="defaultFolderBtn">
+              <span>未分类</span>
+              <span id="folderCount">0</span>
+            </button>
+            <button class="folder-item" id="createFolderBtn">创建文件夹</button>
+          </div>
+        </div>
+
+        <button class="nav-item">
+          <span class="nav-icon">⌘</span>
+          <span class="nav-label">备忘录</span>
+        </button>
+        <button class="nav-item">
+          <span class="nav-icon">✦</span>
+          <span class="nav-label">AI 聊天</span>
+        </button>
+        <button class="nav-item">
+          <span class="nav-icon">⚇</span>
+          <span class="nav-label">AI 工作室</span>
+        </button>
+        <button class="nav-item">
+          <span class="nav-icon">⌗</span>
+          <span class="nav-label">标签</span>
+        </button>
+        <button class="nav-item" id="openApiSettingsFromSidebar">
+          <span class="nav-icon">⚙</span>
+          <span class="nav-label">设置</span>
+          <span class="nav-tail">⌄</span>
+        </button>
+        <button class="nav-item">
+          <span class="nav-icon">?</span>
+          <span class="nav-label">帮助与支持</span>
+        </button>
+        <button class="nav-item">
+          <span class="nav-icon">▢</span>
+          <span class="nav-label">订阅</span>
+        </button>
+      </nav>
+
+      <div class="upgrade-panel">
+        <div class="promo-card">
+          <div class="promo-title">限时</div>
+          <div class="promo-discount">30% 折扣</div>
+          <div class="promo-arrow">›</div>
+        </div>
+
+        <div class="quota-card">
+          <div class="quota-top">
+            <span>37.5 / 40</span>
+            <span>94%</span>
+          </div>
+          <div class="quota-bar">
+            <span></span>
+          </div>
+          <div class="quota-note">升级以获得更多积分</div>
+          <button class="upgrade-btn">升级</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="ghost-icon mobile-only" id="openSidebarMobile">☰</button>
+          <span class="crumb" id="crumbText">我的总结 / 未分类</span>
+        </div>
+
+        <div class="topbar-right">
+          <button class="outline-btn" id="shareBtn">分享</button>
+          <button class="ghost-icon" id="openApiSettings">⚙</button>
+          <button class="lang-btn">简体中文 ▾</button>
+          <div class="avatar">石</div>
+        </div>
+      </header>
+
+      <section class="view view-active" id="historyView">
+        <div class="filter-row">
+          <div class="search-wrap">
+            <input id="searchInput" type="text" placeholder="标题搜索">
+            <button id="searchBtn">⌕</button>
+          </div>
+
+          <label class="select-wrap">
+            <span>排序方式</span>
+            <select id="sortSelect">
+              <option value="latest">最新添加</option>
+              <option value="oldest">最早添加</option>
+              <option value="title">按标题</option>
+            </select>
+          </label>
+
+          <label class="select-wrap">
+            <span>来源</span>
+            <select id="sourceSelect">
+              <option value="all">全部</option>
+              <option value="bilibili">Bilibili</option>
+              <option value="youtube">YouTube</option>
+              <option value="url">URL</option>
+            </select>
+          </label>
+
+          <label class="select-wrap">
+            <span>内容类型</span>
+            <select id="typeSelect">
+              <option value="all">全部</option>
+              <option value="video">视频</option>
+              <option value="txt">文本</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="history-head-row">
+          <div class="switch-tabs">
+            <button class="switch-tab switch-tab-active" data-layout="grid">网格视图</button>
+            <button class="switch-tab" data-layout="table">表格视图</button>
+          </div>
+          <div class="history-actions">
+            <button class="outline-btn" id="resetFiltersBtn">重置</button>
+            <button class="outline-btn" id="refreshBtn">刷新</button>
+          </div>
+        </div>
+
+        <div id="videoGrid" class="video-grid"></div>
+
+        <div id="videoTableWrap" class="table-wrap hidden">
+          <table class="video-table">
+            <thead>
+              <tr>
+                <th>标题</th>
+                <th>来源</th>
+                <th>时长</th>
+                <th>创建时间</th>
+              </tr>
+            </thead>
+            <tbody id="videoTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state hidden">
+          <h3>当前还没有内容</h3>
+          <p>点击左上角“创建”，粘贴 B 站链接即可开始。</p>
+          <button class="primary-btn" id="emptyCreateBtn">立即创建</button>
+        </div>
+      </section>
+
+      <section class="view" id="detailView">
+        <div class="detail-header">
+          <div class="detail-title-row">
+            <button class="ghost-icon" id="backToHistory" title="返回">‹</button>
+            <h1 id="detailTitle">视频详情</h1>
+          </div>
+          <div class="detail-tab-row">
+            <button class="detail-tab">总结</button>
+            <button class="detail-tab">思维导图</button>
+            <button class="detail-tab detail-tab-active">视频转图文</button>
+            <button class="detail-tab">备忘录</button>
+            <button class="detail-tab">AI 工作室</button>
+          </div>
+        </div>
+
+        <div class="detail-content">
+          <section class="detail-left">
+            <div class="left-top-bar">
+              <button class="left-tab left-tab-active">原始字幕</button>
+              <div class="left-top-actions">
+                <button class="ghost-icon" title="搜索">⌕</button>
+                <button class="ghost-icon" title="翻译">✎</button>
+                <button class="ghost-icon" title="截图">▣</button>
+              </div>
+            </div>
+
+            <div id="videoStage" class="video-stage"></div>
+
+            <div class="subtitle-head">
+              <div class="subtitle-head-left">
+                <label class="checkbox-line">
+                  <input type="checkbox" id="mergeSubtitleToggle">
+                  <span>合并</span>
+                </label>
+                <input type="range" id="mergeLevelRange" class="merge-slider" min="0" max="100" value="30" disabled>
+              </div>
+              <div class="subtitle-head-right">
+                <span id="subtitleCount">0 条</span>
+                <button class="subtitle-tool-btn" id="copySubtitleBtn" title="复制字幕">⧉</button>
+                <button class="subtitle-tool-btn" id="downloadSubtitleBtn" title="下载带时间戳的 TXT">↓</button>
+                <button class="subtitle-tool-btn" id="subtitleMenuBtn" title="更多">⋮</button>
+                <div id="subtitleDownloadMenu" class="subtitle-menu hidden">
+                  <button class="subtitle-menu-item" data-download-format="srt">下载SRT</button>
+                  <button class="subtitle-menu-item" data-download-format="txt_timed">下载带有时间戳的TXT文件</button>
+                  <button class="subtitle-menu-item" data-download-format="txt_plain">下载无时间戳的TXT文件</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="subtitleList" class="subtitle-list"></div>
+          </section>
+
+          <section class="detail-right">
+            <div class="right-actions">
+              <button class="text-btn" id="rewriteBtn">重写</button>
+              <button class="text-btn" id="copyBtn">复制</button>
+              <button class="text-btn" id="saveMemoBtn">保存到备忘录</button>
+              <button class="text-btn" id="exportBtn">导出</button>
+              <button class="text-btn" id="openApiSettingsInDetail">设置</button>
+            </div>
+
+            <div class="option-block">
+              <h3>内容生成模式</h3>
+              <div class="mode-grid">
+                <button class="mode-card mode-card-active" data-mode="rich">
+                  <span class="mode-title">多图模式</span>
+                  <span class="mode-desc">图文结合，适合用于完整呈现内容和场景。</span>
+                </button>
+                <button class="mode-card" data-mode="lite">
+                  <span class="mode-title">少图模式</span>
+                  <span class="mode-desc">关键段落插图，阅读更轻量。</span>
+                </button>
+                <button class="mode-card" data-mode="plain">
+                  <span class="mode-title">无图模式</span>
+                  <span class="mode-desc">纯文本输出，便于二次加工。</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="option-block">
+              <h3>长度</h3>
+              <div class="chip-group" data-group="length">
+                <button class="chip chip-active" data-value="auto">自动</button>
+                <button class="chip" data-value="short">简短</button>
+                <button class="chip" data-value="medium">中等</button>
+                <button class="chip" data-value="long">详细</button>
+              </div>
+            </div>
+
+            <div class="option-block">
+              <h3>语气</h3>
+              <div class="chip-group" data-group="tone">
+                <button class="chip chip-active" data-value="auto">自动</button>
+                <button class="chip" data-value="formal">正式</button>
+                <button class="chip" data-value="casual">非正式</button>
+                <button class="chip" data-value="friendly">友好</button>
+                <button class="chip" data-value="humor">幽默</button>
+                <button class="chip" data-value="objective">客观</button>
+                <button class="chip" data-value="academic">学术</button>
+              </div>
+            </div>
+
+            <div class="option-block">
+              <h3>输出语言</h3>
+              <select id="outputLanguage" class="full-select">
+                <option value="简体中文">简体中文</option>
+                <option value="English">English</option>
+                <option value="日本語">日本語</option>
+              </select>
+            </div>
+
+            <button class="primary-btn" id="generateBtn">生成文章</button>
+
+            <div id="summaryOutput" class="summary-output">
+              <p class="placeholder">点击“生成文章”后，这里会显示结果。</p>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="floating-tools">
+    <button class="float-pill">AI Chat</button>
+    <button class="float-btn">✣</button>
+    <button class="float-btn">✪</button>
+  </div>
+
+  <div class="modal hidden" id="createModal">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3>创建内容</h3>
+        <button class="ghost-icon" data-close-modal="createModal">✕</button>
+      </div>
+      <p class="modal-note">支持粘贴 B 站链接、BV 号或普通 URL。</p>
+      <input id="createUrlInput" type="text" class="modal-input" placeholder="例如：https://www.bilibili.com/video/BVxxxxxx">
+      <div class="modal-actions">
+        <button class="outline-btn" data-close-modal="createModal">取消</button>
+        <button class="primary-btn" id="confirmCreateBtn">添加并解析</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="apiModal">
+    <div class="modal-panel api-panel">
+      <div class="modal-head">
+        <h3>API 设置与验证</h3>
+        <button class="ghost-icon" data-close-modal="apiModal">✕</button>
+      </div>
+
+      <label class="field-label" for="apiUrlInput">API URL</label>
+      <input id="apiUrlInput" type="text" class="modal-input" placeholder="https://api.openai.com/v1/chat/completions">
+
+      <label class="field-label" for="apiKeyInput">API Key</label>
+      <input id="apiKeyInput" type="password" class="modal-input" placeholder="sk-...">
+
+      <label class="field-label" for="apiModelInput">模型</label>
+      <input id="apiModelInput" type="text" class="modal-input" placeholder="gpt-4o-mini">
+
+      <label class="field-label" for="biliCookieInput">Bilibili Cookie（用于拉取需登录字幕）</label>
+      <textarea id="biliCookieInput" class="modal-textarea" placeholder="例如：SESSDATA=...; bili_jct=..."></textarea>
+
+      <div class="api-status" id="apiStatus">请先填写 API 参数，然后点击“验证 API”。</div>
+
+      <div class="modal-actions">
+        <button class="outline-btn" id="validateApiBtn">验证 API</button>
+        <button class="primary-btn" id="saveApiBtn">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
